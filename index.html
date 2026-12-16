@@ -1,0 +1,273 @@
+
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《家事お手伝いクエスト》</title>
+  <meta name="description" content="家事やお手伝いをクエスト化してポイントとランクをためるアプリ。">
+  <link rel="icon" href="icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #D0E4F7;
+      color: #22303C;
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 64px 16px 28px;
+      line-height: 1.6;
+    }
+    .card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    button {
+      background: #4A90D9;
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.sub {
+      background: #6C7E8E;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+    }
+    #menu-btn {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: #FFFFFF;
+      color: #22303C;
+      border: 0;
+      border-radius: 12px;
+      padding: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    #menu-panel {
+      position: fixed;
+      top: 58px;
+      left: 12px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 210px;
+      box-shadow: 0 6px 18px rgba(34, 48, 60, 0.16);
+      z-index: 100;
+    }
+    #menu-panel[hidden] {
+      display: none;
+    }
+    #menu-panel button {
+      background: #E8F2FC;
+      color: #22303C;
+      text-align: left;
+      border-radius: 10px;
+    }
+    .rank-item {
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin: 4px 0;
+    }
+    .rank-item.done {
+      background: #D0E4F7;
+      font-weight: bold;
+    }
+    #wave {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #9CCAF2 0%, #6FAEE8 100%);
+      border-radius: 40% 40% 0 0 / 48px 48px 0 0;
+      transform: translateY(100%);
+      transition: transform 0.45s ease-in-out, border-radius 0.45s ease-in-out;
+      pointer-events: none;
+      z-index: 200;
+    }
+    #wave.cover {
+      transform: translateY(0%);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <button id="menu-btn" type="button" aria-label="メニュー">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"></path>
+    </svg>
+  </button>
+
+  <nav id="menu-panel" hidden>
+    <button type="button" onclick="goPage('page-quest')">クエスト</button>
+    <button type="button" onclick="goPage('page-rank')">お手伝いランク</button>
+    <button type="button" onclick="goPage('page-poster')">家事らくらくポスター</button>
+  </nav>
+
+  <div id="wave" aria-hidden="true"></div>
+
+  <h1>《家事お手伝いクエスト》</h1>
+
+  <div class="card">
+    <label>フォント：
+      <select id="font-pick">
+        <option value="sans-serif">すっきりゴシック</option>
+        <option value="serif">きれいめ明朝</option>
+        <option value="monospace">ゲーム風等幅</option>
+      </select>
+    </label>
+    <p>いまのポイント：<strong id="points">0</strong>pt</p>
+    <p id="rank-now">まだランク前</p>
+    <button class="sub" type="button" onclick="resetPoints()">ポイントを0にもどす</button>
+  </div>
+
+  <section id="page-quest" class="page">
+    <div class="card">
+      <h2>〈玄関くつピタッとチャレンジ〉</h2>
+      <p>2pt</p>
+      <p>【ルール】タイマー30秒のあいだに、ばらばらのくつをつま先そろえて並べきるクエスト！</p>
+      <button type="button" onclick="addPoint(2)">クリア！</button>
+    </div>
+
+    <div class="card">
+      <h2>〈床拭きタイムアタック〉</h2>
+      <p>3pt</p>
+      <p>【ルール】スタートからゴールまでどれだけきれいに素早く床を磨けるかを競うクエスト！</p>
+      <button type="button" onclick="addPoint(3)">クリア！</button>
+    </div>
+
+    <div class="card">
+      <h2>〈洗濯物バスケットボール〉</h2>
+      <p>3pt</p>
+      <p>【ルール】床に貼られた点数のテープから脱いだ服を投げて点数を集めるクエスト！</p>
+      <button type="button" onclick="addPoint(3)">クリア！</button>
+    </div>
+
+    <div class="card">
+      <h2>〈テーブルタイムアタック〉</h2>
+      <p>5pt</p>
+      <p>【ルール】流れてる曲が終わるまでにテーブルの上を片付けてふきんで拭くクエスト！</p>
+      <button type="button" onclick="addPoint(5)">クリア！</button>
+    </div>
+  </section>
+
+  <section id="page-rank" class="page" hidden>
+    <h2>毎月挑戦！お手伝いランク！</h2>
+    <div class="card" id="rank-list"></div>
+  </section>
+
+  <section id="page-poster" class="page" hidden>
+    <h2>家事らくらくポスター</h2>
+    <div class="card">
+      <h3>〈洗濯〉</h3>
+      <p>【洗剤は「ポンと入れるだけ」にする】</p>
+      <p>液体の洗剤をキャップではかるのは、時間がかかるし手が汚れることもあります。ジェルボール（固形の洗剤）を使ったり、洗剤を自動で入れてくれる洗濯機を使ったりすると、手間がゼロになります。</p>
+    </div>
+    <div class="card">
+      <h3>〈洗いもの〉</h3>
+      <p>【シンクに溜め水用の桶を置く】</p>
+      <p>食べ終わった食器を、水と洗剤を数滴入れた桶にすぐ沈めさせます。15分も置けば、お米の粘りや軽い油汚れは、素手で撫でるだけで落ちる状態になります。</p>
+    </div>
+    <div class="card">
+      <h3>〈床掃除〉</h3>
+      <p>【ウタマロ水をつくる】</p>
+      <p>バケツ、スプレーボトルに水（またはぬるま湯）をいれて泡立てないようにまぜたら、雑巾で床を軽く拭くと床がピカピカになります。</p>
+    </div>
+  </section>
+
+  <script>
+    const ranks = [
+      { pt: 5, label: "Lv. 1 - お手伝い見習い" },
+      { pt: 10, label: "Lv. 2 - お手伝いルーキー" },
+      { pt: 15, label: "Lv. 3 - お手伝いチャレンジャー" },
+      { pt: 20, label: "Lv. 4 - お手伝いハンター" },
+      { pt: 25, label: "Lv. 5 - お手伝いエース" },
+      { pt: 30, label: "Lv. 6 - お手伝いエリート" },
+      { pt: 35, label: "Lv. 7 - お手伝いマスター" },
+      { pt: 40, label: "Lv. 8 - お手伝いヒーロー" },
+      { pt: 45, label: "Lv. 9 - お手伝いレジェンド" },
+      { pt: 50, label: "Lv.MAX - お手伝いチャンピオン" }
+    ];
+
+    let points = Number(localStorage.getItem("quest-pt") || "0");
+
+    function showPoints() {
+      document.getElementById("points").textContent = points;
+
+      let current = "まだランク前";
+      for (const r of ranks) {
+        if (points >= r.pt) current = r.label;
+      }
+      document.getElementById("rank-now").textContent = current;
+
+      const list = document.getElementById("rank-list");
+      list.innerHTML = "";
+      ranks.forEach((r) => {
+        const div = document.createElement("div");
+        div.className = points >= r.pt ? "rank-item done" : "rank-item";
+        div.textContent = `${r.label}（${r.pt}pt）`;
+        list.appendChild(div);
+      });
+    }
+
+    function addPoint(pt) {
+      points += pt;
+      localStorage.setItem("quest-pt", String(points));
+      showPoints();
+    }
+
+    function resetPoints() {
+      points = 0;
+      localStorage.setItem("quest-pt", "0");
+      showPoints();
+    }
+
+    const menuBtn = document.getElementById("menu-btn");
+    const menuPanel = document.getElementById("menu-panel");
+    menuBtn.addEventListener("click", () => {
+      menuPanel.hidden = !menuPanel.hidden;
+    });
+
+    function goPage(nextId) {
+      menuPanel.hidden = true;
+      const wave = document.getElementById("wave");
+      wave.classList.add("cover");
+
+      setTimeout(() => {
+        document.querySelectorAll(".page").forEach((el) => {
+          el.hidden = el.id !== nextId;
+        });
+        wave.classList.remove("cover");
+      }, 450);
+    }
+
+    const fontPick = document.getElementById("font-pick");
+    const savedFont = localStorage.getItem("quest-font");
+    if (savedFont) {
+      document.body.style.fontFamily = savedFont;
+      fontPick.value = savedFont;
+    }
+    fontPick.addEventListener("change", () => {
+      document.body.style.fontFamily = fontPick.value;
+      localStorage.setItem("quest-font", fontPick.value);
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+
+    showPoints();
+  </script>
+</body>
+</html>
